@@ -1,0 +1,126 @@
+<main>
+  <h1>Rejestracja</h1>
+  <p>Utwórz konto klienta, aby zamawiać z ulubionych restauracji.</p>
+
+  <form (submit)="onSubmit($event)" novalidate>
+    <div class="form-field">
+      <label for="name">Imię i nazwisko *</label>
+      <input id="name" type="text" autocomplete="name"
+        [attr.aria-invalid]="(submitted() || registerForm.name().touched()) && registerForm.name().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || registerForm.name().touched()) && registerForm.name().invalid() ? 'name-errors' : null"
+        [formField]="registerForm.name" />
+      @if ((submitted() || registerForm.name().touched()) && registerForm.name().invalid()) {
+        <ul class="field-errors" id="name-errors">
+          @for (error of registerForm.name().errors(); track error) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="email">Adres e-mail *</label>
+      <input id="email" type="email" autocomplete="email"
+        [attr.aria-invalid]="(submitted() || registerForm.email().touched()) && registerForm.email().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || registerForm.email().touched()) && registerForm.email().invalid() ? 'email-errors' : null"
+        [formField]="registerForm.email" />
+      @if ((submitted() || registerForm.email().touched()) && registerForm.email().invalid()) {
+        <ul class="field-errors" id="email-errors">
+          @for (error of registerForm.email().errors(); track error) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">Hasło *</label>
+      <input id="password" type="password" autocomplete="new-password"
+        [attr.aria-invalid]="(submitted() || registerForm.password().touched()) && registerForm.password().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || registerForm.password().touched()) && registerForm.password().invalid() ? 'password-errors' : null"
+        [formField]="registerForm.password" />
+      @if ((submitted() || registerForm.password().touched()) && registerForm.password().invalid()) {
+        <ul class="field-errors" id="password-errors">
+          @for (error of registerForm.password().errors(); track error) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+
+    <fieldset>
+      <legend>Adres dostawy</legend>
+
+      <div class="form-field">
+        <label for="street">Ulica *</label>
+        <input id="street" type="text" autocomplete="address-line1"
+          [attr.aria-invalid]="(submitted() || registerForm.deliveryAddress.street().touched()) && registerForm.deliveryAddress.street().invalid() ? 'true' : null"
+          [attr.aria-describedby]="(submitted() || registerForm.deliveryAddress.street().touched()) && registerForm.deliveryAddress.street().invalid() ? 'street-errors' : null"
+          [formField]="registerForm.deliveryAddress.street" />
+        @if ((submitted() || registerForm.deliveryAddress.street().touched()) && registerForm.deliveryAddress.street().invalid()) {
+          <ul class="field-errors" id="street-errors">
+            @for (error of registerForm.deliveryAddress.street().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="buildingNumber">Numer budynku *</label>
+        <input id="buildingNumber" type="text"
+          [attr.aria-invalid]="(submitted() || registerForm.deliveryAddress.buildingNumber().touched()) && registerForm.deliveryAddress.buildingNumber().invalid() ? 'true' : null"
+          [attr.aria-describedby]="(submitted() || registerForm.deliveryAddress.buildingNumber().touched()) && registerForm.deliveryAddress.buildingNumber().invalid() ? 'building-number-errors' : null"
+          [formField]="registerForm.deliveryAddress.buildingNumber" />
+        @if ((submitted() || registerForm.deliveryAddress.buildingNumber().touched()) && registerForm.deliveryAddress.buildingNumber().invalid()) {
+          <ul class="field-errors" id="building-number-errors">
+            @for (error of registerForm.deliveryAddress.buildingNumber().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="apartmentNumber">Numer mieszkania</label>
+        <input id="apartmentNumber" type="text"
+          [formField]="registerForm.deliveryAddress.apartmentNumber" />
+      </div>
+
+      <div class="form-field">
+        <label for="postalCode">Kod pocztowy *</label>
+        <input id="postalCode" type="text" autocomplete="postal-code"
+          [attr.aria-invalid]="(submitted() || registerForm.deliveryAddress.postalCode().touched()) && registerForm.deliveryAddress.postalCode().invalid() ? 'true' : null"
+          [attr.aria-describedby]="(submitted() || registerForm.deliveryAddress.postalCode().touched()) && registerForm.deliveryAddress.postalCode().invalid() ? 'postal-code-errors' : null"
+          [formField]="registerForm.deliveryAddress.postalCode" />
+        @if ((submitted() || registerForm.deliveryAddress.postalCode().touched()) && registerForm.deliveryAddress.postalCode().invalid()) {
+          <ul class="field-errors" id="postal-code-errors">
+            @for (error of registerForm.deliveryAddress.postalCode().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="city">Miasto *</label>
+        <input id="city" type="text" autocomplete="address-level2"
+          [attr.aria-invalid]="(submitted() || registerForm.deliveryAddress.city().touched()) && registerForm.deliveryAddress.city().invalid() ? 'true' : null"
+          [attr.aria-describedby]="(submitted() || registerForm.deliveryAddress.city().touched()) && registerForm.deliveryAddress.city().invalid() ? 'city-errors' : null"
+          [formField]="registerForm.deliveryAddress.city" />
+        @if ((submitted() || registerForm.deliveryAddress.city().touched()) && registerForm.deliveryAddress.city().invalid()) {
+          <ul class="field-errors" id="city-errors">
+            @for (error of registerForm.deliveryAddress.city().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </fieldset>
+
+    <button type="submit">Zarejestruj się</button>
+    @if (submissionMessage()) {
+      <p class="submission-message" role="status">{{ submissionMessage() }}</p>
+    }
+  </form>
+</main>

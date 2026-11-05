@@ -1,0 +1,77 @@
+<main class="admin-users-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Panel administracyjny</p>
+      <h1>Użytkownicy</h1>
+      <p class="page-description">Przeglądaj konta i zarządzaj dostępem.</p>
+    </div>
+    <a class="primary-action" routerLink="/admin/users/new">Dodaj administratora</a>
+  </header>
+
+  @if (message()) {
+    <p class="page-message" role="status">{{ message() }}</p>
+  }
+
+  <section class="table-card" aria-label="Zarządzanie użytkownikami">
+    <div class="table-scroll" role="region" aria-label="Lista użytkowników" tabindex="0">
+      <table>
+        <caption>Lista kont użytkowników</caption>
+        <thead>
+          <tr>
+            <th scope="col">Imię i nazwisko</th>
+            <th scope="col">Adres e-mail</th>
+            <th scope="col">Rola</th>
+            <th scope="col">Akcje</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role === 'admin' ? 'Administrator' : 'Klient' }}</td>
+              <td>
+                @if (user.id === currentUser()?.id) {
+                  <span>Twoje konto</span>
+                } @else {
+                  <div class="row-actions">
+                    <button type="button" (click)="startPasswordReset(user.id)">Resetuj hasło</button>
+                    <button type="button" class="delete-action" (click)="confirmDelete(user.id)">Usuń konto</button>
+                  </div>
+                  @if (resettingUserId() === user.id) {
+                    <form class="inline-form" (submit)="resetPassword($event, user.id)">
+                      <label [for]="'new-password-' + user.id">Nowe hasło (min. 8 znaków)</label>
+                      <input
+                        [id]="'new-password-' + user.id"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                        [value]="newPassword()"
+                        (input)="newPassword.set(passwordInput.value)"
+                        #passwordInput
+                      />
+                      <button type="submit">Zapisz nowe hasło</button>
+                      <button type="button" (click)="resettingUserId.set(null)">Anuluj</button>
+                    </form>
+                  }
+                  @if (deletingUserId() === user.id) {
+                    <div class="confirm-delete" role="group" [attr.aria-label]="'Potwierdzenie usunięcia konta ' + user.name">
+                      <span>Czy na pewno usunąć konto?</span>
+                      <button type="button" class="delete-action" (click)="deleteUser(user.id)">Potwierdź usunięcie</button>
+                      <button type="button" (click)="deletingUserId.set(null)">Anuluj</button>
+                    </div>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty-state" colspan="4">Brak użytkowników do wyświetlenia.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

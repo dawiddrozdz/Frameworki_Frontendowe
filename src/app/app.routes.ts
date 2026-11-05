@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { RestaurantList } from './restaurant-list/restaurant-list';
 import { RestaurantDetails } from './restaurant-details/restaurant-details';
-import { AdminRestaurants } from './admin/admin-restaurants/admin-restaurants';
-import { AdminRestaurantForm } from './admin/admin-restaurant-form/admin-restaurant-form';
+import { Register } from './auth/register/register';
+import { Login } from './auth/login/login';
+import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
     {
@@ -20,15 +22,23 @@ export const routes: Routes = [
         component: RestaurantDetails,
     },
     {
-        path: 'admin/restaurants',
-        component: AdminRestaurants,
+        path: 'register',
+        component: Register,
     },
     {
-        path: 'admin/restaurants/new',
-        component: AdminRestaurantForm,
+        path: 'login',
+        component: Login,
     },
     {
-        path: 'admin/restaurants/:id/edit',
-        component: AdminRestaurantForm,
+        path: 'profile',
+        loadComponent: () => import('./profile/profile').then((m) => m.Profile),
+        canActivate: [authGuard],
     },
+    {
+        path: 'admin',
+        canMatch: [adminGuard],
+        loadChildren: () =>
+            import('./admin/admin-routes').then((m) => m.ADMIN_ROUTES),
+    },
+
 ];

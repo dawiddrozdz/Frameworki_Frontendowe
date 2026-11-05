@@ -1,0 +1,65 @@
+<main class="admin-user-form-page">
+  <h1>Dodaj konto administratora</h1>
+  <p>Nowe konto otrzyma rolę Administrator. Formularz jest dostępny wyłącznie dla administratora.</p>
+
+  <form (submit)="onSubmit($event)" novalidate>
+    <div class="form-field">
+      <label for="admin-name">Imię i nazwisko *</label>
+      <input
+        id="admin-name"
+        type="text"
+        autocomplete="name"
+        [formField]="adminForm.name"
+        [attr.aria-invalid]="(submitted() || adminForm.name().touched()) && adminForm.name().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || adminForm.name().touched()) && adminForm.name().invalid() ? 'admin-name-error' : null"
+      />
+      @if ((submitted() || adminForm.name().touched()) && adminForm.name().invalid()) {
+        <p class="field-error" id="admin-name-error">{{ adminForm.name().errors()[0].message }}</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="admin-email">Adres e-mail *</label>
+      <input
+        id="admin-email"
+        type="email"
+        autocomplete="email"
+        [formField]="adminForm.email"
+        [attr.aria-invalid]="(submitted() || adminForm.email().touched()) && adminForm.email().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || adminForm.email().touched()) && adminForm.email().invalid() ? 'admin-email-error' : null"
+      />
+      @if ((submitted() || adminForm.email().touched()) && adminForm.email().invalid()) {
+        <p class="field-error" id="admin-email-error">{{ adminForm.email().errors()[0].message }}</p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="admin-phone">Telefon</label>
+      <input id="admin-phone" type="tel" autocomplete="tel" [formField]="adminForm.phone" />
+    </div>
+
+    <div class="form-field">
+      <label for="admin-password">Hasło (min. 8 znaków) *</label>
+      <input
+        id="admin-password"
+        type="password"
+        autocomplete="new-password"
+        [formField]="adminForm.password"
+        [attr.aria-invalid]="(submitted() || adminForm.password().touched()) && adminForm.password().invalid() ? 'true' : null"
+        [attr.aria-describedby]="(submitted() || adminForm.password().touched()) && adminForm.password().invalid() ? 'admin-password-error' : null"
+      />
+      @if ((submitted() || adminForm.password().touched()) && adminForm.password().invalid()) {
+        <p class="field-error" id="admin-password-error">{{ adminForm.password().errors()[0].message }}</p>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-actions">
+      <a routerLink="/admin/users">Anuluj</a>
+      <button type="submit">Utwórz administratora</button>
+    </div>
+  </form>
+</main>

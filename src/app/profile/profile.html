@@ -1,0 +1,84 @@
+<main class="profile">
+  <h1>Mój profil</h1>
+
+  @if (currentUser(); as user) {
+    <section class="profile__card" aria-labelledby="profile-details-heading">
+      <h2 id="profile-details-heading">Edytuj dane użytkownika</h2>
+      <p>Rola konta: {{ user.role === 'admin' ? 'Administrator' : 'Klient' }}</p>
+
+      <form class="profile__form" (submit)="saveProfile($event)" novalidate>
+        <div class="form-field">
+          <label for="profile-name">Imię i nazwisko *</label>
+          <input
+            id="profile-name"
+            type="text"
+            autocomplete="name"
+            [formField]="profileForm.name"
+            [attr.aria-invalid]="(submitted() || profileForm.name().touched()) && profileForm.name().invalid() ? 'true' : null"
+            [attr.aria-describedby]="(submitted() || profileForm.name().touched()) && profileForm.name().invalid() ? 'profile-name-error' : null"
+          />
+          @if ((submitted() || profileForm.name().touched()) && profileForm.name().invalid()) {
+            <p class="field-error" id="profile-name-error">{{ profileForm.name().errors()[0].message }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="profile-email">Adres e-mail *</label>
+          <input
+            id="profile-email"
+            type="email"
+            autocomplete="email"
+            [formField]="profileForm.email"
+            [attr.aria-invalid]="(submitted() || profileForm.email().touched()) && profileForm.email().invalid() ? 'true' : null"
+            [attr.aria-describedby]="(submitted() || profileForm.email().touched()) && profileForm.email().invalid() ? 'profile-email-error' : null"
+          />
+          @if ((submitted() || profileForm.email().touched()) && profileForm.email().invalid()) {
+            <p class="field-error" id="profile-email-error">{{ profileForm.email().errors()[0].message }}</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="profile-phone">Telefon</label>
+          <input id="profile-phone" type="tel" autocomplete="tel" [formField]="profileForm.phone" />
+        </div>
+
+        @if (user.role === 'customer') {
+          <fieldset>
+            <legend>Adres dostawy</legend>
+            <div class="form-field">
+              <label for="profile-street">Ulica *</label>
+              <input id="profile-street" autocomplete="address-line1" [formField]="profileForm.deliveryAddress.street" />
+            </div>
+            <div class="form-field">
+              <label for="profile-building">Numer budynku *</label>
+              <input id="profile-building" [formField]="profileForm.deliveryAddress.buildingNumber" />
+            </div>
+            <div class="form-field">
+              <label for="profile-apartment">Numer mieszkania</label>
+              <input id="profile-apartment" [formField]="profileForm.deliveryAddress.apartmentNumber" />
+            </div>
+            <div class="form-field">
+              <label for="profile-postal-code">Kod pocztowy *</label>
+              <input id="profile-postal-code" autocomplete="postal-code" [formField]="profileForm.deliveryAddress.postalCode" />
+            </div>
+            <div class="form-field">
+              <label for="profile-city">Miasto *</label>
+              <input id="profile-city" autocomplete="address-level2" [formField]="profileForm.deliveryAddress.city" />
+            </div>
+          </fieldset>
+        }
+
+        <button class="profile__save" type="submit">Zapisz zmiany</button>
+        @if (message()) {
+          <p class="profile__message" role="status">{{ message() }}</p>
+        }
+      </form>
+    </section>
+  } @else {
+    <section class="profile__card">
+      <h2>Nie jesteś zalogowany</h2>
+      <p>Zaloguj się, aby zobaczyć i edytować dane profilu.</p>
+      <a class="profile__login" routerLink="/login">Przejdź do logowania</a>
+    </section>
+  }
+</main>

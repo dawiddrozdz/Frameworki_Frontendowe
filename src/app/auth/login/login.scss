@@ -1,0 +1,94 @@
+.login-page {
+  width: min(100% - 2rem, 28rem);
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+h1 {
+  margin: 0;
+  color: #183b30;
+}
+
+.login-page > p:first-of-type {
+  margin: 0.6rem 0 1.5rem;
+  color: var(--color-muted);
+}
+
+form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+label {
+  color: #34453d;
+  font-weight: 650;
+}
+
+input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #aab8af;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #176b54;
+  outline-offset: 2px;
+}
+
+input[aria-invalid="true"] {
+  border-color: #a32118;
+}
+
+.field-errors {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #a32118;
+  font-size: 0.9rem;
+}
+
+.login-error {
+  margin: 0;
+  color: #8b241a;
+}
+
+button {
+  min-height: 2.9rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--color-accent-dark);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+button:hover {
+  background: #702713;
+}
+
+.register-prompt {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+}
+
+.register-prompt a {
+  color: var(--color-accent-dark);
+  font-weight: 700;
+}

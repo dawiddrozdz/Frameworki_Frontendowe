@@ -1,1 +1,17 @@
-<p>header works!</p>
+<nav class="header__nav" aria-label="Nawigacja główna">
+  <a class="header__brand" routerLink="/restaurants">FoodApp</a>
+
+  <div class="header__actions">
+    @if (currentUser(); as user) {
+      <span class="header__greeting">Cześć, {{ user.name }}</span>
+      <a class="header__link" routerLink="/profile">Mój profil</a>
+      @if (user.role === 'admin') {
+        <a class="header__link" routerLink="/admin/users">Panel admina</a>
+      }
+      <button class="header__logout" type="button" (click)="logout()">Wyloguj</button>
+    } @else {
+      <a class="header__link" routerLink="/login">Zaloguj się</a>
+      <a class="header__register" routerLink="/register">Zarejestruj się</a>
+    }
+  </div>
+</nav>
