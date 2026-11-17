@@ -1,0 +1,34 @@
+<main class="admin-orders-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Panel administracyjny</p>
+      <h1>Zamówienia</h1>
+      <p class="page-description">Przeglądaj i aktualizuj statusy zamówień.</p>
+    </div>
+    <label class="status-filter" for="status-filter">
+      Filtruj po statusie
+      <select id="status-filter" [value]="selectedStatus()" (change)="setStatusFilter(statusSelect.value)" #statusSelect>
+        <option value="all">Wszystkie statusy</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabel[status] }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  <section class="orders" aria-label="Lista zamówień">
+    @for (order of orders(); track order.id) {
+      <article class="order-card">
+        <div>
+          <h2>{{ order.restaurantName }}</h2>
+          <p>Klient: {{ order.customer.firstName }} {{ order.customer.lastName }}</p>
+          <p>Status: <strong>{{ statusLabel[order.status] }}</strong></p>
+          <p>Do zapłaty: {{ order.total }} zł</p>
+        </div>
+        <a [routerLink]="['/admin/orders', order.id]">Szczegóły</a>
+      </article>
+    } @empty {
+      <p class="empty-orders">Brak zamówień dla wybranego statusu.</p>
+    }
+  </section>
+</main>

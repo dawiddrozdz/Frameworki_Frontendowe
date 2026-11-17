@@ -2,11 +2,16 @@
   <a class="header__brand" routerLink="/restaurants">FoodApp</a>
 
   <div class="header__actions">
+    <a class="header__link" routerLink="/cart">Koszyk ({{ cartItemCount() }})</a>
     @if (currentUser(); as user) {
       <span class="header__greeting">Cześć, {{ user.name }}</span>
       <a class="header__link" routerLink="/profile">Mój profil</a>
+      @if (user.role === 'customer') {
+        <a class="header__link" routerLink="/orders">Moje zamówienia</a>
+      }
       @if (user.role === 'admin') {
         <a class="header__link" routerLink="/admin/users">Panel admina</a>
+        <a class="header__link" routerLink="/admin/orders">Zamówienia</a>
       }
       <button class="header__logout" type="button" (click)="logout()">Wyloguj</button>
     } @else {

@@ -10,6 +10,7 @@
           <p><strong>Ocena</strong> {{ item.rating }}</p>
           <p><strong>Dostawa</strong> {{ item.deliveryTimeMin }}–{{ item.deliveryTimeMax }} min</p>
           <p><strong>Koszt dostawy</strong> {{ item.deliveryFee }} zł</p>
+          <p><strong>Minimalna wartość zamówienia</strong> {{ item.minimumOrderValue }} zł</p>
           <p><strong>Adres</strong> {{ item.address }}</p>
         </div>
       </div>
@@ -25,7 +26,7 @@
           <h3>{{ category.name }}</h3>
           <div class="product-grid">
             @for (product of category.products; track product.name) {
-              <app-product-card [product]="product" />
+              <app-product-card [product]="product" [restaurant]="item" />
             }
           </div>
         </section>

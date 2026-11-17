@@ -7,5 +7,17 @@
     <p class="availability" role="status">Niedostępny</p>
   } @else {
     <p class="availability">Dostępny</p>
+    <button class="add-to-cart" type="button" (click)="addToCart()">Dodaj do koszyka</button>
+  }
+  @if (cartMessage()) {
+    <p class="cart-message" role="status">{{ cartMessage() }}</p>
+  }
+  @if (confirmReplace()) {
+    <div class="cart-confirm" role="group" aria-label="Zmiana restauracji w koszyku">
+      <button class="add-to-cart" type="button" (click)="cancelReplace()">Anuluj dodawanie</button>
+      <button class="replace-cart" type="button" (click)="replaceCart()">
+        Anuluj bieżące zamówienie i dodaj nowe
+      </button>
+    </div>
   }
 </article>

@@ -8,5 +8,6 @@
   <p>Ocena: {{ restaurant().rating }}</p>
   <p>Czas dostawy: {{ restaurant().deliveryTimeMin }}–{{ restaurant().deliveryTimeMax }} min</p>
   <p>Koszt dostawy: {{ restaurant().deliveryFee }} zł</p>
+  <p>Minimalna wartość zamówienia: {{ restaurant().minimumOrderValue }} zł</p>
   <p>{{ restaurant().isActive ? 'Czynna' : 'Zamknięta' }}</p>
 </section>

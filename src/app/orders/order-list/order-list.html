@@ -1,0 +1,23 @@
+<main class="order-list-page">
+  <h1>Moje zamówienia</h1>
+  @if (orders().length > 0) {
+    <section class="orders" aria-label="Historia zamówień">
+      @for (order of orders(); track order.id) {
+        <article class="order-card">
+          <div>
+            <h2>{{ order.restaurantName }}</h2>
+            <p>{{ order.createdAt | date:'short' }}</p>
+            <p>Status: <strong>{{ statusLabel[order.status] }}</strong></p>
+            <p>Do zapłaty: {{ order.total }} zł</p>
+          </div>
+          <a [routerLink]="['/orders', order.id]">Szczegóły</a>
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="empty-orders">
+      <p>Nie masz jeszcze zamówień.</p>
+      <a routerLink="/restaurants">Znajdź restaurację</a>
+    </section>
+  }
+</main>

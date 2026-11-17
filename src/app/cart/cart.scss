@@ -1,0 +1,149 @@
+.cart-page {
+  width: min(100% - 2rem, 850px);
+  margin: 2rem auto;
+  color: #263a31;
+}
+
+.cart-page h1,
+.cart-item h2,
+.cart-summary h2 {
+  color: #183b30;
+}
+
+.restaurant-name {
+  font-weight: 650;
+}
+
+.cart-items,
+.cart-summary {
+  display: grid;
+  gap: 1rem;
+}
+
+.cart-item,
+.cart-summary,
+.empty-cart {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #d5e0da;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(16 38 29 / 7%);
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cart-item h2,
+.cart-item p {
+  margin: 0.25rem 0;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.quantity-control button,
+.remove-button {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #87978e;
+  border-radius: 0.45rem;
+  color: #183b30;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quantity-control button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.quantity-control input {
+  width: 4.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem;
+  border: 1px solid #87978e;
+  border-radius: 0.45rem;
+  font: inherit;
+  text-align: center;
+}
+
+.cart-item__total {
+  min-width: 5rem;
+  font-weight: 750;
+  text-align: right;
+}
+
+.remove-button {
+  color: #8c2525;
+}
+
+.cart-summary {
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.cart-summary h2 {
+  margin: 0 0 0.5rem;
+}
+
+.cart-summary p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cart-summary__total {
+  padding-top: 0.75rem;
+  border-top: 1px solid #d5e0da;
+  color: #183b30;
+  font-size: 1.1rem;
+}
+
+.empty-cart a {
+  color: #183b30;
+  font-weight: 700;
+}
+
+.checkout-link {
+  justify-self: end;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #183b30;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cart-page :focus-visible {
+  outline: 3px solid #a47700;
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+  .cart-item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cart-item__total {
+    text-align: left;
+  }
+}

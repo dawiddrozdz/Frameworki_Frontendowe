@@ -1,0 +1,91 @@
+.admin-orders-page {
+  width: min(100% - 2rem, 1000px);
+  margin: 2rem auto;
+  color: #263a31;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #426454;
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-header h1,
+.order-card h2 {
+  margin: 0;
+  color: #183b30;
+}
+
+.page-description {
+  margin: 0.5rem 0 0;
+}
+
+.status-filter {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+
+.status-filter select {
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid #87978e;
+  border-radius: 0.45rem;
+  background: #fff;
+  font: inherit;
+}
+
+.orders {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #d5e0da;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.order-card p {
+  margin: 0.4rem 0;
+}
+
+.order-card a {
+  color: #183b30;
+  font-weight: 700;
+}
+
+.empty-orders {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.admin-orders-page :focus-visible {
+  outline: 3px solid #a47700;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .page-header,
+  .order-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

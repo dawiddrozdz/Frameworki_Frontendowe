@@ -1,0 +1,43 @@
+.order-list-page {
+  width: min(100% - 2rem, 850px);
+  margin: 2rem auto;
+  color: #263a31;
+}
+
+.order-list-page h1,
+.order-card h2 {
+  color: #183b30;
+}
+
+.orders {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card,
+.empty-orders {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #d5e0da;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.order-card h2,
+.order-card p {
+  margin: 0.25rem 0;
+}
+
+.order-card a,
+.empty-orders a {
+  color: #183b30;
+  font-weight: 700;
+}
+
+.order-list-page :focus-visible {
+  outline: 3px solid #a47700;
+  outline-offset: 3px;
+}

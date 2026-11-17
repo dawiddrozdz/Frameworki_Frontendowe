@@ -1,0 +1,118 @@
+<main class="checkout-page">
+  <h1>Dane do zamówienia</h1>
+  @if (cartService.cart(); as cart) {
+    <p>Zamówienie z restauracji <strong>{{ cart.restaurantName }}</strong> — {{ cartService.total() }} zł</p>
+
+    <form (submit)="submit($event)" novalidate>
+      <fieldset>
+        <legend>Dane kontaktowe</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="first-name">Imię *</label>
+            <input id="first-name" autocomplete="given-name" [formField]="checkoutForm.firstName"
+              [attr.aria-invalid]="(submitted() || checkoutForm.firstName().touched()) && checkoutForm.firstName().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.firstName().touched()) && checkoutForm.firstName().invalid() ? 'first-name-error' : null" />
+            @if ((submitted() || checkoutForm.firstName().touched()) && checkoutForm.firstName().invalid()) {
+              <p class="field-error" id="first-name-error">{{ checkoutForm.firstName().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="last-name">Nazwisko *</label>
+            <input id="last-name" autocomplete="family-name" [formField]="checkoutForm.lastName"
+              [attr.aria-invalid]="(submitted() || checkoutForm.lastName().touched()) && checkoutForm.lastName().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.lastName().touched()) && checkoutForm.lastName().invalid() ? 'last-name-error' : null" />
+            @if ((submitted() || checkoutForm.lastName().touched()) && checkoutForm.lastName().invalid()) {
+              <p class="field-error" id="last-name-error">{{ checkoutForm.lastName().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="email">E-mail *</label>
+            <input id="email" type="email" autocomplete="email" [formField]="checkoutForm.email"
+              [attr.aria-invalid]="(submitted() || checkoutForm.email().touched()) && checkoutForm.email().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.email().touched()) && checkoutForm.email().invalid() ? 'email-error' : null" />
+            @if ((submitted() || checkoutForm.email().touched()) && checkoutForm.email().invalid()) {
+              <p class="field-error" id="email-error">{{ checkoutForm.email().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="phone">Telefon *</label>
+            <input id="phone" type="tel" autocomplete="tel" [formField]="checkoutForm.phone"
+              [attr.aria-invalid]="(submitted() || checkoutForm.phone().touched()) && checkoutForm.phone().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.phone().touched()) && checkoutForm.phone().invalid() ? 'phone-error' : null" />
+            @if ((submitted() || checkoutForm.phone().touched()) && checkoutForm.phone().invalid()) {
+              <p class="field-error" id="phone-error">{{ checkoutForm.phone().errors()[0].message }}</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Adres dostawy</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="street">Ulica *</label>
+            <input id="street" autocomplete="address-line1" [formField]="checkoutForm.address.street"
+              [attr.aria-invalid]="(submitted() || checkoutForm.address.street().touched()) && checkoutForm.address.street().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.address.street().touched()) && checkoutForm.address.street().invalid() ? 'street-error' : null" />
+            @if ((submitted() || checkoutForm.address.street().touched()) && checkoutForm.address.street().invalid()) {
+              <p class="field-error" id="street-error">{{ checkoutForm.address.street().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="building-number">Numer budynku *</label>
+            <input id="building-number" [formField]="checkoutForm.address.buildingNumber"
+              [attr.aria-invalid]="(submitted() || checkoutForm.address.buildingNumber().touched()) && checkoutForm.address.buildingNumber().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.address.buildingNumber().touched()) && checkoutForm.address.buildingNumber().invalid() ? 'building-number-error' : null" />
+            @if ((submitted() || checkoutForm.address.buildingNumber().touched()) && checkoutForm.address.buildingNumber().invalid()) {
+              <p class="field-error" id="building-number-error">{{ checkoutForm.address.buildingNumber().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="apartment-number">Numer mieszkania</label>
+            <input id="apartment-number" [formField]="checkoutForm.address.apartmentNumber" />
+          </div>
+          <div class="form-field">
+            <label for="postal-code">Kod pocztowy *</label>
+            <input id="postal-code" autocomplete="postal-code" [formField]="checkoutForm.address.postalCode"
+              [attr.aria-invalid]="(submitted() || checkoutForm.address.postalCode().touched()) && checkoutForm.address.postalCode().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.address.postalCode().touched()) && checkoutForm.address.postalCode().invalid() ? 'postal-code-error' : null" />
+            @if ((submitted() || checkoutForm.address.postalCode().touched()) && checkoutForm.address.postalCode().invalid()) {
+              <p class="field-error" id="postal-code-error">{{ checkoutForm.address.postalCode().errors()[0].message }}</p>
+            }
+          </div>
+          <div class="form-field">
+            <label for="city">Miasto *</label>
+            <input id="city" autocomplete="address-level2" [formField]="checkoutForm.address.city"
+              [attr.aria-invalid]="(submitted() || checkoutForm.address.city().touched()) && checkoutForm.address.city().invalid() ? 'true' : null"
+              [attr.aria-describedby]="(submitted() || checkoutForm.address.city().touched()) && checkoutForm.address.city().invalid() ? 'city-error' : null" />
+            @if ((submitted() || checkoutForm.address.city().touched()) && checkoutForm.address.city().invalid()) {
+              <p class="field-error" id="city-error">{{ checkoutForm.address.city().errors()[0].message }}</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Metoda płatności *</legend>
+        <div class="form-field">
+          <label for="payment-method">Wybierz metodę</label>
+          <select id="payment-method" [value]="model().paymentMethod" (change)="setPaymentMethod(paymentSelect.value)" #paymentSelect>
+            <option value="cash">Gotówka przy odbiorze</option>
+            <option value="card">Karta przy odbiorze</option>
+          </select>
+        </div>
+      </fieldset>
+
+      @if (submitError()) {
+        <p class="submit-error" role="alert">{{ submitError() }}</p>
+      }
+
+      <div class="form-actions">
+        <a routerLink="/cart">Wróć do koszyka</a>
+        <button type="submit">Złóż zamówienie</button>
+      </div>
+    </form>
+  } @else {
+    <p>Koszyk jest pusty. <a routerLink="/cart">Wróć do koszyka</a></p>
+  }
+</main>

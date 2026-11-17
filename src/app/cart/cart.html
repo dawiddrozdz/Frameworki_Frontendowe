@@ -1,0 +1,57 @@
+<main class="cart-page">
+  <h1>Twój koszyk</h1>
+
+  @if (cartService.cart(); as cart) {
+    <p class="restaurant-name">Restauracja: {{ cart.restaurantName }}</p>
+    <section class="cart-items" aria-label="Produkty w koszyku">
+      @for (item of cart.items; track item.product.name) {
+        <article class="cart-item">
+          <div class="cart-item__details">
+            <h2>{{ item.product.name }}</h2>
+            <p>{{ item.product.price }} zł / szt.</p>
+          </div>
+          <div class="quantity-control">
+            <button
+              type="button"
+              [attr.aria-label]="'Zmniejsz ilość: ' + item.product.name"
+              [disabled]="item.quantity <= 1"
+              (click)="cartService.decrement(item.product.name)"
+            >−</button>
+            <label class="visually-hidden" [for]="'quantity-' + $index">Ilość {{ item.product.name }}</label>
+            <input
+              [id]="'quantity-' + $index"
+              type="number"
+              min="1"
+              step="1"
+              [value]="item.quantity"
+              (change)="updateQuantity(item.product.name, quantityInput.value, quantityInput)"
+              #quantityInput
+            />
+            <button
+              type="button"
+              [attr.aria-label]="'Zwiększ ilość: ' + item.product.name"
+              (click)="cartService.increment(item.product.name)"
+            >+</button>
+          </div>
+          <p class="cart-item__total">{{ item.product.price * item.quantity }} zł</p>
+          <button class="remove-button" type="button" (click)="cartService.removeProduct(item.product.name)">
+            Usuń
+          </button>
+        </article>
+      }
+    </section>
+
+    <section class="cart-summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Podsumowanie</h2>
+      <p><span>Suma produktów</span><strong>{{ cartService.subtotal() }} zł</strong></p>
+      <p><span>Koszt dostawy</span><strong>{{ cartService.deliveryFee() }} zł</strong></p>
+      <p class="cart-summary__total"><span>Do zapłaty</span><strong>{{ cartService.total() }} zł</strong></p>
+      <a class="checkout-link" routerLink="/checkout">Przejdź do płatności</a>
+    </section>
+  } @else {
+    <section class="empty-cart">
+      <p>Koszyk jest pusty.</p>
+      <a routerLink="/restaurants">Przeglądaj restauracje</a>
+    </section>
+  }
+</main>

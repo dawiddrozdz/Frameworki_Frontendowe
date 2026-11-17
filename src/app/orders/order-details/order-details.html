@@ -1,0 +1,52 @@
+<main class="order-details-page">
+  @if (canView()) {
+    @if (order(); as order) {
+      <h1>Szczegóły zamówienia</h1>
+      <section class="order-details-card">
+        <h2>{{ order.restaurantName }}</h2>
+        <p>Numer zamówienia: {{ order.id }}</p>
+        <p>Status: <strong>{{ statusLabel[order.status] }}</strong></p>
+        <h3>Produkty</h3>
+        <ul>
+          @for (item of order.items; track item.product.name) {
+            <li>{{ item.product.name }} × {{ item.quantity }} — {{ item.product.price * item.quantity }} zł</li>
+          }
+        </ul>
+        <p>Suma produktów: {{ order.subtotal }} zł</p>
+        <p>Koszt dostawy: {{ order.deliveryFee }} zł</p>
+        <p><strong>Do zapłaty: {{ order.total }} zł</strong></p>
+        <h3>Dane dostawy</h3>
+        <p>{{ order.customer.firstName }} {{ order.customer.lastName }}</p>
+        <p>{{ order.customer.address.street }} {{ order.customer.address.buildingNumber }}
+          @if (order.customer.address.apartmentNumber) {
+            / {{ order.customer.address.apartmentNumber }}
+          }
+        </p>
+        <p>{{ order.customer.address.postalCode }} {{ order.customer.address.city }}</p>
+        <p>{{ order.customer.email }} · {{ order.customer.phone }}</p>
+        <p>Metoda płatności: {{ order.customer.paymentMethod === 'cash' ? 'Gotówka przy odbiorze' : 'Karta przy odbiorze' }}</p>
+
+        @if (isAdmin()) {
+          <div class="status-control">
+            <label for="order-status">Zmień status</label>
+            <select id="order-status" [value]="order.status" (change)="updateStatus(statusSelect.value)" #statusSelect>
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ statusLabel[status] }}</option>
+              }
+            </select>
+          </div>
+        }
+        @if (message()) {
+          <p role="status">{{ message() }}</p>
+        }
+      </section>
+      <a [routerLink]="isAdmin() ? '/admin/orders' : '/orders'">Wróć do zamówień</a>
+    }
+  } @else {
+    <section class="order-details-card">
+      <h1>Nie można wyświetlić zamówienia</h1>
+      <p>Nie znaleziono zamówienia lub nie masz do niego dostępu.</p>
+      <a routerLink="/orders">Wróć do zamówień</a>
+    </section>
+  }
+</main>
