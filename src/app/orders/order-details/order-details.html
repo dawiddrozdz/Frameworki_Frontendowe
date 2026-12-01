@@ -1,5 +1,12 @@
 <main class="order-details-page">
-  @if (canView()) {
+  @if (loading()) {
+    <p role="status">Ładowanie zamówienia...</p>
+  } @else if (error()) {
+    <div class="order-details-card" role="alert">
+      <p>Unable to load data.</p>
+      <button type="button" (click)="loadOrder()">Retry</button>
+    </div>
+  } @else if (canView()) {
     @if (order(); as order) {
       <h1>Szczegóły zamówienia</h1>
       <section class="order-details-card">

@@ -1,139 +1,106 @@
-import { Service, signal } from '@angular/core';
-import restaurants from '../../data/restaurants.json';
-import menu from '../../data/menu.json';
-import { Menu, Restaurant } from '../Models/restaurant.model';
+import { HttpClient } from '@angular/common/http';
+import { Service, inject, signal } from '@angular/core';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { API_URL } from './api-url';
+import { Menu, Restaurant, Product } from '../Models/restaurant.model';
 
-const RESTAURANTS_STORAGE_KEY = 'foodapp.restaurants';
+type MenuRecord = {
+  id: number;
+  restaurantId: number;
+  restaurantName: string;
+};
 
-function isRestaurant(value: unknown): value is Restaurant {
-    if (typeof value !== 'object' || value === null) {
-        return false;
-    }
-
-    return 'id' in value
-        && typeof value.id === 'number'
-        && 'name' in value
-        && typeof value.name === 'string'
-        && 'description' in value
-        && typeof value.description === 'string'
-        && 'cuisine' in value
-        && typeof value.cuisine === 'string'
-        && 'imageUrl' in value
-        && typeof value.imageUrl === 'string'
-        && 'rating' in value
-        && typeof value.rating === 'number'
-        && 'deliveryTimeMin' in value
-        && typeof value.deliveryTimeMin === 'number'
-        && 'deliveryTimeMax' in value
-        && typeof value.deliveryTimeMax === 'number'
-        && 'deliveryFee' in value
-        && typeof value.deliveryFee === 'number'
-        && 'minimumOrderValue' in value
-        && typeof value.minimumOrderValue === 'number'
-        && 'isActive' in value
-        && typeof value.isActive === 'boolean'
-        && 'address' in value
-        && typeof value.address === 'string';
-}
+type CategoryRecord = {
+  id: number;
+  menuId: number;
+  name: string;
+};
 
 @Service()
 export class Restaurants {
-    private data = signal<Restaurant[]>(this.loadRestaurants());
+  private readonly http = inject(HttpClient);
+  readonly restaurants = signal<Restaurant[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal(false);
 
-    private loadRestaurants(): Restaurant[] {
-        let storedRestaurants: string | null;
+  loadAll(): void {
+    this.loading.set(true);
+    this.error.set(false);
 
-        try {
-            storedRestaurants = localStorage.getItem(RESTAURANTS_STORAGE_KEY);
-        } catch (error) {
-            console.error('Nie udało się odczytać restauracji z localStorage.', error);
-            return restaurants;
+    this.http.get<Restaurant[]>(`${API_URL}/restaurants`).subscribe({
+      next: (restaurants) => this.restaurants.set(restaurants),
+      error: (error: unknown) => {
+        console.error('Nie udało się pobrać restauracji.', error);
+        this.error.set(true);
+      },
+    }).add(() => this.loading.set(false));
+  }
+
+  fetchById(id: number): Observable<Restaurant> {
+    return this.http.get<Restaurant>(`${API_URL}/restaurants/${id}`);
+  }
+
+  getAll(): Restaurant[] {
+    return this.restaurants();
+  }
+
+  getById(id: number): Restaurant | undefined {
+    return this.restaurants().find((restaurant) => restaurant.id === id);
+  }
+
+  getMenuByRestaurantId(id: number): Observable<Menu | null> {
+    return this.http.get<MenuRecord[]>(`${API_URL}/restaurants/${id}/menus`).pipe(
+      switchMap((menus) => {
+        const menu = menus[0];
+        if (!menu) {
+          return of(null);
         }
 
-        if (storedRestaurants === null) {
-            return restaurants;
-        }
-
-        try {
-            const parsed: unknown = JSON.parse(storedRestaurants);
-
-            if (Array.isArray(parsed) && parsed.every(isRestaurant)) {
-                return parsed;
+        return this.http.get<CategoryRecord[]>(`${API_URL}/menus/${menu.id}/categories`).pipe(
+          switchMap((categories) => {
+            if (categories.length === 0) {
+              return of({ categories: [] });
             }
 
-            console.error('Dane restauracji w localStorage mają nieprawidłowy format.');
-        } catch (error) {
-            console.error('Nie udało się sparsować restauracji z localStorage.', error);
-        }
-
-        return restaurants;
-    }
-
-    private updateData(update: (current: Restaurant[]) => Restaurant[]): void {
-        const updated = update(this.data());
-        localStorage.setItem(RESTAURANTS_STORAGE_KEY, JSON.stringify(updated));
-        this.data.set(updated);
-    }
-
-    getAll(): Restaurant[] {
-        return this.data();
-    }
-
-    getById(id: number) {
-        return this.data().find((restaurant) => restaurant.id === id);  
-    }
-
-    getMenuByRestaurantId(id: number): Menu | undefined {
-        return menu.find((restaurantMenu) => restaurantMenu.restaurantId === id);
-    }
-
-    create(restaurant: Omit<Restaurant, 'id' | 'rating'>): void {
-        const nextId = this.data().reduce(
-            (maxId, current) => Math.max(maxId, current.id),
-            0,
-        ) + 1;
-        const newRestaurant: Restaurant = {
-            ...restaurant,
-            id: nextId,
-            rating: 0,
-        };
-
-        this.updateData(current => [...current, newRestaurant]);
-    }
-
-    update(id: number, updatedRestaurant: Omit<Restaurant, 'id' | 'rating'>): boolean {
-        const exists = this.data().some(restaurant => restaurant.id === id);
-
-        if (!exists) {
-            return false;
-        }
-
-        this.updateData(current =>
-            current.map(restaurant =>
-                restaurant.id === id
-                    ? { ...restaurant, ...updatedRestaurant }
-                    : restaurant
-            )
+            return forkJoin(categories.map((category) =>
+              this.http.get<Product[]>(`${API_URL}/categories/${category.id}/products`).pipe(
+                map((products) => ({ name: category.name, products })),
+              ),
+            )).pipe(map((menuCategories) => ({ categories: menuCategories })));
+          }),
         );
+      }),
+    );
+  }
 
-        return true;
-    }
+  create(restaurant: Omit<Restaurant, 'id' | 'rating'>): Observable<Restaurant> {
+    return this.http.post<Restaurant>(`${API_URL}/restaurants`, { ...restaurant, rating: 0 }).pipe(
+      map((created) => {
+        this.restaurants.update((current) => [...current, created]);
+        return created;
+      }),
+    );
+  }
 
-    deactivate(id: number): boolean {
-        const exists = this.data().some(restaurant => restaurant.id === id);
-
-        if (!exists) {
-            return false;
-        }
-
-        this.updateData(current =>
-            current.map(restaurant =>
-                restaurant.id === id
-                    ? { ...restaurant, isActive: false }
-                    : restaurant
-            )
+  update(id: number, restaurant: Omit<Restaurant, 'id' | 'rating'>): Observable<Restaurant> {
+    return this.http.patch<Restaurant>(`${API_URL}/restaurants/${id}`, restaurant).pipe(
+      map((updated) => {
+        this.restaurants.update((current) =>
+          current.map((item) => item.id === id ? updated : item),
         );
+        return updated;
+      }),
+    );
+  }
 
-        return true;
-    }
+  deactivate(id: number): Observable<Restaurant> {
+    return this.http.patch<Restaurant>(`${API_URL}/restaurants/${id}`, { isActive: false }).pipe(
+      map((updated) => {
+        this.restaurants.update((current) =>
+          current.map((item) => item.id === id ? updated : item),
+        );
+        return updated;
+      }),
+    );
+  }
 }

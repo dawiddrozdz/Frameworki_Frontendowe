@@ -19,6 +19,8 @@ export class AdminRestaurantForm {
   readonly id = input<string>();
   readonly submitted = signal(false);
   readonly submitError = signal('');
+  readonly loading = this.restaurantsService.loading;
+  readonly error = this.restaurantsService.error;
   readonly isEditing = computed(() => this.id() !== undefined);
   readonly restaurantModel = linkedSignal<NewRestaurant>(() => {
     const id = this.id();
@@ -88,6 +90,14 @@ export class AdminRestaurantForm {
     ),
   );
 
+  constructor() {
+    this.restaurantsService.loadAll();
+  }
+
+  loadRestaurants(): void {
+    this.restaurantsService.loadAll();
+  }
+
   onSubmit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
@@ -99,20 +109,19 @@ export class AdminRestaurantForm {
 
     const id = this.id();
 
-    if (id !== undefined) {
-      const updated = this.restaurantsService.update(
+    const request = id !== undefined
+      ? this.restaurantsService.update(
         Number(id),
         this.restaurantModel(),
-      );
+      )
+      : this.restaurantsService.create(this.restaurantModel());
 
-      if (!updated) {
-        this.submitError.set('Nie znaleziono restauracji do edycji.');
-        return;
-      }
-    } else {
-      this.restaurantsService.create(this.restaurantModel());
-    }
-
-    void this.router.navigateByUrl('/admin/restaurants');
+    request.subscribe({
+      next: () => void this.router.navigateByUrl('/admin/restaurants'),
+      error: (error: unknown) => {
+        console.error('Nie udało się zapisać restauracji.', error);
+        this.submitError.set('Nie udało się zapisać restauracji.');
+      },
+    });
   }
 }

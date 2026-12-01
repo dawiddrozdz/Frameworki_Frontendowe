@@ -1,6 +1,13 @@
 <main class="order-list-page">
   <h1>Moje zamówienia</h1>
-  @if (orders().length > 0) {
+  @if (loading()) {
+    <p role="status">Ładowanie zamówień...</p>
+  } @else if (error()) {
+    <div role="alert">
+      <p>Unable to load data.</p>
+      <button type="button" (click)="loadOrders()">Retry</button>
+    </div>
+  } @else if (orders().length > 0) {
     <section class="orders" aria-label="Historia zamówień">
       @for (order of orders(); track order.id) {
         <article class="order-card">

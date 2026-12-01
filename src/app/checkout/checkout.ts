@@ -38,6 +38,7 @@ export class Checkout {
   private readonly router = inject(Router);
 
   readonly submitted = signal(false);
+  readonly submitting = signal(false);
   readonly submitError = signal('');
   readonly model = signal(createCheckoutModel(this.userService.currentUser()));
 
@@ -95,9 +96,19 @@ export class Checkout {
         city: model.address.city.trim(),
       },
     };
-    const order = this.ordersService.create(user.id, cart, customer);
-    this.cartService.clear();
-    void this.router.navigate(['/orders', order.id]);
+    this.submitting.set(true);
+    this.ordersService.create(user.id, cart, customer).subscribe({
+      next: (order) => {
+        this.cartService.clear();
+        void this.router.navigate(['/orders', order.id]);
+      },
+      error: (error: unknown) => {
+        console.error('Nie udało się wysłać zamówienia.', error);
+        this.submitError.set('Nie udało się złożyć zamówienia. Spróbuj ponownie.');
+        this.submitting.set(false);
+      },
+      complete: () => this.submitting.set(false),
+    });
   }
 
   setPaymentMethod(value: string): void {

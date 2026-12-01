@@ -15,6 +15,8 @@ export class OrderDetails {
   private readonly ordersService = inject(Orders);
   private readonly userService = inject(User);
   readonly message = signal('');
+  readonly loading = this.ordersService.loading;
+  readonly error = this.ordersService.error;
   readonly order = computed(() => this.ordersService.getById(this.id()));
   readonly canView = computed(() => {
     const order = this.order();
@@ -25,15 +27,31 @@ export class OrderDetails {
   readonly statuses = ORDER_STATUSES;
   readonly statusLabel = ORDER_STATUS_LABELS;
 
+  constructor() {
+    this.ordersService.loadAll();
+  }
+
+  loadOrder(): void {
+    this.ordersService.loadAll();
+  }
+
   updateStatus(value: string): void {
     if (!this.statuses.includes(value as OrderStatus)) {
       return;
     }
 
-    if (this.ordersService.updateStatus(this.id(), value as OrderStatus)) {
-      this.message.set('Status zamówienia został zmieniony.');
-    } else {
+    const request = this.ordersService.updateStatus(this.id(), value as OrderStatus);
+    if (!request) {
       this.message.set('Nie udało się zmienić statusu zamówienia.');
+      return;
     }
+
+    request.subscribe({
+      next: () => this.message.set('Status zamówienia został zmieniony.'),
+      error: (error: unknown) => {
+        console.error('Nie udało się zmienić statusu zamówienia.', error);
+        this.message.set('Nie udało się zmienić statusu zamówienia.');
+      },
+    });
   }
 }

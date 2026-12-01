@@ -1,14 +1,32 @@
+import { HttpClient } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
+import { map, Observable } from 'rxjs';
 import type { CheckoutData, Order, OrderStatus } from '../Models/order.model';
 import type { ShoppingCart } from './cart';
+import { API_URL } from './api-url';
 import { User } from './user';
 
 @Service()
 export class Orders {
+  private readonly http = inject(HttpClient);
   private readonly userService = inject(User);
   readonly orders = signal<Order[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal(false);
 
-  create(customerId: string, cart: ShoppingCart, customer: CheckoutData): Order {
+  loadAll(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    this.http.get<Order[]>(`${API_URL}/orders`).subscribe({
+      next: (orders) => this.orders.set(orders),
+      error: (error: unknown) => {
+        console.error('Nie udało się pobrać zamówień.', error);
+        this.error.set(true);
+      },
+    }).add(() => this.loading.set(false));
+  }
+
+  create(customerId: string, cart: ShoppingCart, customer: CheckoutData): Observable<Order> {
     const subtotal = cart.items.reduce(
       (sum, item) => sum + item.product.price * item.quantity,
       0,
@@ -27,8 +45,12 @@ export class Orders {
       createdAt: new Date().toISOString(),
     };
 
-    this.orders.update(orders => [order, ...orders]);
-    return order;
+    return this.http.post<Order>(`${API_URL}/orders`, order).pipe(
+      map((created) => {
+        this.orders.update((orders) => [created, ...orders]);
+        return created;
+      }),
+    );
   }
 
   getForCustomer(customerId: string): Order[] {
@@ -39,14 +61,18 @@ export class Orders {
     return this.orders().find(order => order.id === id);
   }
 
-  updateStatus(id: string, status: OrderStatus): boolean {
+  updateStatus(id: string, status: OrderStatus): Observable<Order> | null {
     if (this.userService.currentUser()?.role !== 'admin' || !this.getById(id)) {
-      return false;
+      return null;
     }
 
-    this.orders.update(orders =>
-      orders.map(order => order.id === id ? { ...order, status } : order),
+    return this.http.patch<Order>(`${API_URL}/orders/${id}`, { status }).pipe(
+      map((updated) => {
+        this.orders.update((orders) =>
+          orders.map((order) => order.id === id ? updated : order),
+        );
+        return updated;
+      }),
     );
-    return true;
   }
 }

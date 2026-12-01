@@ -44,11 +44,22 @@
     <button class="reset-button" type="button" (click)="resetFilters()">Resetuj filtry</button>
   </div>
 
-  <section class="list" aria-label="Restauracje">
-    @for (restaurant of filteredRestaurants(); track restaurant.id) {
-      <app-restaurant-card [restaurant]="restaurant" />
-    } @empty {
-      <p class="no-restaurants">Nie znaleziono restauracji.</p>
-    }
-  </section>
+  @if (loading()) {
+    <p role="status">Ładowanie restauracji...</p>
+  } @else if (error()) {
+    <div role="alert">
+      <p>Unable to load data.</p>
+      <button type="button" (click)="loadRestaurants()">Retry</button>
+    </div>
+  } @else if (restaurants().length === 0) {
+    <p class="no-restaurants">Brak restauracji do wyświetlenia.</p>
+  } @else {
+    <section class="list" aria-label="Restauracje">
+      @for (restaurant of filteredRestaurants(); track restaurant.id) {
+        <app-restaurant-card [restaurant]="restaurant" />
+      } @empty {
+        <p class="no-restaurants">Nie znaleziono restauracji.</p>
+      }
+    </section>
+  }
 </main>

@@ -1,68 +1,62 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { CheckoutData } from '../../Models/order.model';
-import type { Product, Restaurant } from '../../Models/restaurant.model';
-import { Cart } from '../../services/cart';
-import { Orders } from '../../services/orders';
+import type { Order } from '../../Models/order.model';
+import { API_URL } from '../../services/api-url';
 import { User } from '../../services/user';
 import { OrderDetails } from './order-details';
 
-const restaurant: Restaurant = {
-  id: 1,
-  name: 'Testowa',
-  description: '',
-  cuisine: 'polish',
-  imageUrl: '',
-  rating: 0,
-  deliveryTimeMin: 20,
-  deliveryTimeMax: 30,
+const order: Order = {
+  id: 'order-1',
+  customerId: 'customer-1',
+  restaurantId: 1,
+  restaurantName: 'Testowa',
+  items: [],
+  subtotal: 20,
   deliveryFee: 5,
-  minimumOrderValue: 0,
-  isActive: true,
-  address: '',
-};
-const product: Product = {
-  name: 'Pizza',
-  description: '',
-  price: 20,
-  imageUrl: '',
-  isAvailable: true,
-};
-const customer: CheckoutData = {
-  firstName: 'Ala',
-  lastName: 'Kowalska',
-  email: 'ala@example.com',
-  phone: '123456789',
-  address: {
-    street: 'Kwiatowa',
-    buildingNumber: '12',
-    apartmentNumber: '',
-    postalCode: '00-001',
-    city: 'Warszawa',
+  total: 25,
+  customer: {
+    firstName: 'Ala',
+    lastName: 'Kowalska',
+    email: 'ala@example.com',
+    phone: '123456789',
+    address: {
+      street: 'Kwiatowa',
+      buildingNumber: '12',
+      apartmentNumber: '',
+      postalCode: '00-001',
+      city: 'Warszawa',
+    },
+    paymentMethod: 'cash',
   },
-  paymentMethod: 'cash',
+  status: 'new',
+  createdAt: '2026-01-01T10:00:00.000Z',
 };
 
 describe('OrderDetails', () => {
   let fixture: ComponentFixture<OrderDetails>;
   let user: User;
-  let orders: Orders;
-  let orderId: string;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderDetails],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
     user = TestBed.inject(User);
-    orders = TestBed.inject(Orders);
-    const cart = TestBed.inject(Cart);
-    cart.addProduct(restaurant, product);
-    orderId = orders.create('customer-1', cart.cart()!, customer).id;
-
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(OrderDetails);
-    fixture.componentRef.setInput('id', orderId);
+    fixture.componentRef.setInput('id', order.id);
+    fixture.detectChanges();
+    http.expectOne(`${API_URL}/orders`).flush([order]);
   });
+
+  afterEach(() => http.verify());
 
   it('lets the owning customer view order details and status', () => {
     user.currentUser.set({
@@ -70,7 +64,7 @@ describe('OrderDetails', () => {
       name: 'Ala Kowalska',
       email: 'ala@example.com',
       role: 'customer',
-      deliveryAddress: customer.address,
+      deliveryAddress: order.customer.address,
     });
     fixture.detectChanges();
 
@@ -89,8 +83,10 @@ describe('OrderDetails', () => {
     fixture.detectChanges();
 
     fixture.componentInstance.updateStatus('preparing');
+    const request = http.expectOne(`${API_URL}/orders/${order.id}`);
+    expect(request.request.method).toBe('PATCH');
+    request.flush({ ...order, status: 'preparing' });
     fixture.detectChanges();
-    expect(orders.getById(orderId)?.status).toBe('preparing');
     expect(fixture.nativeElement.textContent).toContain('W przygotowaniu');
 
     user.currentUser.set({
@@ -98,7 +94,7 @@ describe('OrderDetails', () => {
       name: 'Inny Klient',
       email: 'other@example.com',
       role: 'customer',
-      deliveryAddress: customer.address,
+      deliveryAddress: order.customer.address,
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Nie można wyświetlić zamówienia');

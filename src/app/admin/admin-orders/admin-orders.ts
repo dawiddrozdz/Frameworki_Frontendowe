@@ -11,6 +11,8 @@ import { Orders } from '../../services/orders';
 })
 export class AdminOrders {
   private readonly ordersService = inject(Orders);
+  readonly loading = this.ordersService.loading;
+  readonly error = this.ordersService.error;
   readonly selectedStatus = signal<'all' | OrderStatus>('all');
   readonly statuses = ORDER_STATUSES;
   readonly statusLabel = ORDER_STATUS_LABELS;
@@ -19,6 +21,14 @@ export class AdminOrders {
     const status = this.selectedStatus();
     return status === 'all' ? orders : orders.filter(order => order.status === status);
   });
+
+  constructor() {
+    this.ordersService.loadAll();
+  }
+
+  loadOrders(): void {
+    this.ordersService.loadAll();
+  }
 
   setStatusFilter(value: string): void {
     if (value === 'all' || this.statuses.includes(value as OrderStatus)) {

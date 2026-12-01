@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Restaurants } from '../../services/restaurants';
-import type { Restaurant } from '../../Models/restaurant.model';
 
 @Component({
   imports: [RouterLink],
@@ -12,17 +11,27 @@ import type { Restaurant } from '../../Models/restaurant.model';
 export class AdminRestaurants {
   private readonly restaurantsService = inject(Restaurants);
 
-  readonly restaurants = signal<Restaurant[]>(this.restaurantsService.getAll());
+  readonly restaurants = this.restaurantsService.restaurants;
+  readonly loading = this.restaurantsService.loading;
+  readonly error = this.restaurantsService.error;
   readonly actionError = signal('');
+
+  constructor() {
+    this.restaurantsService.loadAll();
+  }
+
+  loadRestaurants(): void {
+    this.restaurantsService.loadAll();
+  }
 
   deactivateRestaurant(id: number): void {
     this.actionError.set('');
 
-    if (!this.restaurantsService.deactivate(id)) {
-      this.actionError.set('Nie znaleziono restauracji do dezaktywacji.');
-      return;
-    }
-
-    this.restaurants.set(this.restaurantsService.getAll());
+    this.restaurantsService.deactivate(id).subscribe({
+      error: (error: unknown) => {
+        console.error('Nie udało się dezaktywować restauracji.', error);
+        this.actionError.set('Nie udało się dezaktywować restauracji.');
+      },
+    });
   }
 }

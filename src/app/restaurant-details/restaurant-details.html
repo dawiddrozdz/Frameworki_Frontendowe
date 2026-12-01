@@ -1,4 +1,13 @@
-@if (restaurant(); as item) {
+@if (loading()) {
+  <main class="restaurant-details">
+    <p role="status">Ładowanie restauracji...</p>
+  </main>
+} @else if (error()) {
+  <main class="restaurant-details" role="alert">
+    <p>Unable to load data.</p>
+    <button type="button" (click)="load()">Retry</button>
+  </main>
+} @else if (restaurant(); as item) {
   <main class="restaurant-details">
     <header class="restaurant-hero">
       <img [src]="item.imageUrl" [alt]="item.name" />
@@ -27,9 +36,13 @@
           <div class="product-grid">
             @for (product of category.products; track product.name) {
               <app-product-card [product]="product" [restaurant]="item" />
+            } @empty {
+              <p class="empty-menu">Brak produktów w tej kategorii.</p>
             }
           </div>
         </section>
+      } @empty {
+        <p class="empty-menu">Menu tej restauracji jest puste.</p>
       }
     } @else {
       <p class="empty-menu">Menu tej restauracji nie jest jeszcze dostępne.</p>

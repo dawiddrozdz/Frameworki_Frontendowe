@@ -12,6 +12,25 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Local API
+
+Start the JSON Server API in a separate terminal:
+
+```bash
+npm run api
+```
+
+The API is available at `http://localhost:3000`. Its seed data is stored in `db.json`.
+It provides restaurants, menus, categories, products, and orders, including the
+nested routes required by the lab:
+
+- `GET /restaurants`
+- `GET /restaurants/:id`
+- `GET /restaurants/:id/menus`
+- `GET /menus/:id/categories`
+- `GET /categories/:id/products`
+- `POST /orders`
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

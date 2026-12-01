@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Product, Restaurant } from '../Models/restaurant.model';
 import { Cart } from '../services/cart';
+import { API_URL } from '../services/api-url';
 import { Orders } from '../services/orders';
 import { User } from '../services/user';
 import { Checkout } from './checkout';
@@ -38,17 +41,23 @@ describe('Checkout', () => {
   let cart: Cart;
   let orders: Orders;
   let user: User;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Checkout],
-      providers: [provideRouter([{ path: 'orders/:id', component: TestOrder }])],
+      providers: [
+        provideRouter([{ path: 'orders/:id', component: TestOrder }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Checkout);
     cart = TestBed.inject(Cart);
     orders = TestBed.inject(Orders);
     user = TestBed.inject(User);
+    http = TestBed.inject(HttpTestingController);
     user.currentUser.set({
       id: 'customer-1',
       name: 'Ala Kowalska',
@@ -62,6 +71,8 @@ describe('Checkout', () => {
         city: 'Warszawa',
       },
     });
+
+    afterEach(() => http.verify());
     cart.addProduct(restaurant, product);
   });
 
@@ -106,6 +117,9 @@ describe('Checkout', () => {
     });
 
     fixture.componentInstance.submit(new Event('submit'));
+    const request = http.expectOne(`${API_URL}/orders`);
+    expect(request.request.method).toBe('POST');
+    request.flush(request.request.body);
     await fixture.whenStable();
 
     expect(orders.orders()).toHaveLength(1);

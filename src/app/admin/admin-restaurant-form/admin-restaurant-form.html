@@ -2,6 +2,14 @@
   <h1>{{ isEditing() ? 'Edytuj restaurację' : 'Dodaj restaurację' }}</h1>
   <p>Pola oznaczone gwiazdką są wymagane.</p>
 
+  @if (loading()) {
+    <p role="status">Ładowanie restauracji...</p>
+  } @else if (error()) {
+    <div role="alert">
+      <p>Unable to load data.</p>
+      <button type="button" (click)="loadRestaurants()">Retry</button>
+    </div>
+  } @else {
   <form (submit)="onSubmit($event)" novalidate>
     <div class="form-field">
       <label for="name">Nazwa restauracji *</label>
@@ -128,4 +136,5 @@
       <p class="field-error" role="alert">{{ submitError() }}</p>
     }
   </form>
+  }
 </main>

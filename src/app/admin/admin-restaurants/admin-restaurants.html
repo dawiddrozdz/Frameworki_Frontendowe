@@ -15,6 +15,14 @@
     <p class="action-error" role="alert">{{ actionError() }}</p>
   }
 
+  @if (loading()) {
+    <p role="status">Ładowanie restauracji...</p>
+  } @else if (error()) {
+    <div role="alert">
+      <p>Unable to load data.</p>
+      <button type="button" (click)="loadRestaurants()">Retry</button>
+    </div>
+  } @else {
   <section class="table-card" aria-label="Zarządzanie restauracjami">
     <div class="table-scroll" role="region" aria-label="Lista restauracji" tabindex="0">
       <table>
@@ -65,4 +73,5 @@
       </table>
     </div>
   </section>
+  }
 </main>

@@ -109,7 +109,9 @@
 
       <div class="form-actions">
         <a routerLink="/cart">Wróć do koszyka</a>
-        <button type="submit">Złóż zamówienie</button>
+        <button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Wysyłanie...' : 'Złóż zamówienie' }}
+        </button>
       </div>
     </form>
   } @else {

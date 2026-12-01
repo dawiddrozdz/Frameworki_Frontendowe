@@ -1,5 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { API_URL } from '../../services/api-url';
 import { Restaurants } from '../../services/restaurants';
 import { AdminRestaurants } from '../admin-restaurants/admin-restaurants';
 import { AdminRestaurantForm } from './admin-restaurant-form';
@@ -7,17 +10,25 @@ import { AdminRestaurantForm } from './admin-restaurant-form';
 describe('AdminRestaurantForm', () => {
   let component: AdminRestaurantForm;
   let fixture: ComponentFixture<AdminRestaurantForm>;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminRestaurantForm],
-      providers: [provideRouter([{ path: 'admin/restaurants', component: AdminRestaurants }])],
+      providers: [
+        provideRouter([{ path: 'admin/restaurants', component: AdminRestaurants }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminRestaurantForm);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${API_URL}/restaurants`).flush([]);
   });
+
+  afterEach(() => http.verify());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -41,6 +52,9 @@ describe('AdminRestaurantForm', () => {
     });
 
     component.onSubmit(new Event('submit'));
+    const request = http.expectOne(`${API_URL}/restaurants`);
+    expect(request.request.method).toBe('POST');
+    request.flush({ ...request.request.body, id: 201 });
 
     expect(restaurantsService.getAll()).toHaveLength(initialCount + 1);
     expect(restaurantsService.getAll().at(-1)).toMatchObject({

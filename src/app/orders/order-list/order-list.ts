@@ -14,9 +14,19 @@ import { User } from '../../services/user';
 export class OrderList {
   private readonly ordersService = inject(Orders);
   private readonly userService = inject(User);
+  readonly loading = this.ordersService.loading;
+  readonly error = this.ordersService.error;
   readonly orders = computed(() => {
     const user = this.userService.currentUser();
     return user ? this.ordersService.getForCustomer(user.id) : [];
   });
   readonly statusLabel = ORDER_STATUS_LABELS;
+
+  constructor() {
+    this.ordersService.loadAll();
+  }
+
+  loadOrders(): void {
+    this.ordersService.loadAll();
+  }
 }
