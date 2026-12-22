@@ -1,7 +1,8 @@
 <main class="checkout-page">
   <h1>Dane do zamówienia</h1>
   @if (cartService.cart(); as cart) {
-    <p>Zamówienie z restauracji <strong>{{ cart.restaurantName }}</strong> — {{ cartService.total() }} zł</p>
+    <p>Zamówienie z restauracji <strong>{{ cart.restaurantName }}</strong></p>
+    <p>{{ cartService.itemCount() | itemCount }} w koszyku — do zapłaty: {{ cartService.total() | currency:'PLN':'symbol' }}</p>
 
     <form (submit)="submit($event)" novalidate>
       <fieldset>

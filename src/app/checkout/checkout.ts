@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, email, form, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
@@ -6,6 +7,7 @@ import type { CheckoutData } from '../Models/order.model';
 import { Cart } from '../services/cart';
 import { Orders } from '../services/orders';
 import { User } from '../services/user';
+import { ItemCountPipe } from '../pipes/item-count.pipe';
 
 type CheckoutFormModel = CheckoutData;
 
@@ -26,7 +28,7 @@ function createCheckoutModel(user: UserProfile | null): CheckoutFormModel {
 }
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [CurrencyPipe, FormField, ItemCountPipe, RouterLink],
   selector: 'app-checkout',
   styleUrl: './checkout.scss',
   templateUrl: './checkout.html',
